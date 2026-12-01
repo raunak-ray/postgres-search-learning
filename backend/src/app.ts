@@ -3,6 +3,7 @@ import errorMiddleware from "./middleware/error.middleware";
 import notFoundMiddleware from "./middleware/notFound.middleware";
 import { getTimeStamp } from "./utils/helpers";
 import { successResponse } from "./utils/responseHelpers";
+import searchRouter from "./modules/search/search.route";
 
 const app = express();
 
@@ -20,6 +21,8 @@ app.get("/health", (_req: Request, res: Response) =>
     },
   }),
 );
+
+app.use("/api/articles", searchRouter);
 
 // Unknown routes → 404, then every error gets formatted in one place.
 app.use(notFoundMiddleware);
