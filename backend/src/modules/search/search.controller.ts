@@ -12,8 +12,6 @@ export class SearchController {
   async get(req: Request, res: Response) {
     const input = req.query.search as string;
 
-    console.log('input:', input);
-
     const data = await this.searchService.search(input ?? "");
 
     return successResponse(res, {

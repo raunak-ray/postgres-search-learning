@@ -1,12 +1,14 @@
+import cors from "cors";
 import express, { type Request, type Response } from "express";
 import errorMiddleware from "./middleware/error.middleware";
 import notFoundMiddleware from "./middleware/notFound.middleware";
+import searchRouter from "./modules/search/search.route";
 import { getTimeStamp } from "./utils/helpers";
 import { successResponse } from "./utils/responseHelpers";
-import searchRouter from "./modules/search/search.route";
 
 const app = express();
 
+app.use(cors({ origin: true }));
 app.use(express.json());
 
 // Health check

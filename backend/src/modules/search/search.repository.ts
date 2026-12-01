@@ -13,8 +13,17 @@ export class SearchRepositroy {
     const result = await this.db
       .select()
       .from(articles)
-      .where(or(ilike(articles.title, `%${text}%`), ilike(articles.body, `%${text}%`)));
+      .where(
+        or(
+          ilike(articles.title, `%${text}%`),
+          ilike(articles.body, `%${text}%`),
+        ),
+      );
 
     return result;
   }
 }
+
+// const obj = new SearchRepositroy(articles)
+// const data = await obj.normalSearch("node")
+// console.log(data)
