@@ -1,0 +1,402 @@
+[
+  {
+    "title": "How the Node.js Event Loop Works",
+    "body": "The Node.js event loop is one of the most important concepts to understand when building backend applications.\n\nNode.js uses a single-threaded JavaScript execution model, but it can handle many concurrent operations through asynchronous I/O. When a request arrives, Node.js executes synchronous code on the call stack. Asynchronous operations such as file reads, database queries, and network requests are delegated to the appropriate system APIs.\n\nOnce an asynchronous operation completes, its callback is scheduled for execution. The event loop coordinates these callbacks across different phases. Understanding timers, pending callbacks, poll, check, and close callbacks helps developers write efficient applications.\n\nPromises use the microtask queue, which is processed between event loop phases. This architecture allows Node.js to serve thousands of concurrent connections without creating a separate JavaScript thread for every request."
+  },
+  {
+    "title": "Understanding PostgreSQL Indexes",
+    "body": "PostgreSQL indexes help databases retrieve records without scanning every row in a table. Without an index, a query that searches for a particular value may require a sequential scan.\n\nA B-tree index is the default index type in PostgreSQL. It works well for equality comparisons, range queries, and sorting. Consider a table containing millions of articles: searching by title without an index may require checking every row, while an index on the title column can drastically reduce the rows examined.\n\nHowever, indexes introduce additional storage requirements and write overhead. Every insert, update, or delete may require PostgreSQL to update relevant indexes.\n\nChoosing the correct index depends on the query patterns of the application. Developers should use EXPLAIN ANALYZE to understand how PostgreSQL executes queries and whether an index is actually being used."
+  },
+  {
+    "title": "Redis Caching Strategies for Backend Applications",
+    "body": "Caching is a technique used to reduce repeated database queries and improve application response times. Redis is an in-memory data store commonly used as a caching layer in backend systems.\n\nOne common approach is cache-aside. The application first checks Redis for a requested value. If the value exists, it returns the cached result. If not, it fetches from PostgreSQL, stores the result in Redis, and returns it.\n\nCache expiration is important because cached values can become outdated. A time-to-live value allows Redis to automatically remove entries after a configured duration. Another important consideration is cache invalidation.\n\nWhen database records change, the application may need to invalidate or update the corresponding cached entries. Caching improves performance but introduces consistency challenges that developers must understand."
+  },
+  {
+    "title": "Building Background Job Queues with Node.js",
+    "body": "Background jobs allow applications to perform time-consuming tasks outside the normal HTTP request lifecycle. Examples include sending emails, generating reports, processing uploaded files, and sending notifications.\n\nInstead of executing these tasks directly inside an API request, the application can add them to a job queue. A worker process retrieves pending jobs and executes them independently.\n\nJob queues commonly support retries, concurrency limits, delayed execution, and failure handling. A reliable queue system should also handle duplicate jobs and temporary failures. For example, if an email provider becomes unavailable, the worker can retry the job after a delay.\n\nSeparating background processing from HTTP request handling helps applications remain responsive under heavy workloads."
+  },
+  {
+    "title": "Understanding HTTP Request and Response Lifecycle",
+    "body": "HTTP is the foundation of communication between web clients and servers. When a browser sends an HTTP request, it includes a method, URL, headers, and optionally a request body. The server receives the request and determines how to process it.\n\nIn an Express application, middleware functions can inspect the request, validate authentication, parse JSON, and handle logging. After the request reaches the appropriate route handler, the application performs its business logic, which may involve querying a database or communicating with an external service.\n\nThe server then sends an HTTP response containing a status code, response headers, and an optional response body. Understanding this lifecycle helps developers debug APIs and design consistent error-handling strategies."
+  },
+  {
+    "title": "Using TypeScript Generics in API Layers",
+    "body": "Generics allow functions and classes to work with a variety of types while preserving type safety.\n\nIn an API layer, a generic response wrapper such as ApiResponse<T> lets handlers return typed payloads consistently. A paginated result can be modeled as Paginated<T> with items and total fields. Generic repository interfaces reduce duplication across resources while keeping compile-time guarantees.\n\nAvoid overusing generics. If a type parameter appears only once, it usually adds complexity without benefit. Prefer concrete types when the abstraction does not pay for itself."
+  },
+  {
+    "title": "Database Transactions and ACID Properties",
+    "body": "Transactions group multiple database operations into a single atomic unit.\n\nACID stands for atomicity, consistency, isolation, and durability. Atomicity guarantees that either all statements succeed or none take effect. Consistency ensures constraints remain valid. Isolation controls how concurrent transactions see each other. Durability means committed data survives crashes.\n\nUse transactions whenever a business operation touches multiple tables, such as transferring credits between accounts. Keep transactions short to reduce lock contention."
+  },
+  {
+    "title": "Connection Pooling in Node.js Applications",
+    "body": "Opening a new database connection for every request is expensive. A connection pool keeps a set of reusable connections.\n\nNode.js database drivers such as pg expose pool configuration options including maximum size, idle timeout, and connection timeout. Pools must be sized to match database limits and expected concurrency. If the pool is exhausted, requests queue until a connection is released.\n\nLeaking connections, for example by forgetting to release a client, will eventually stall the application. Monitor pool utilization and query duration to tune limits."
+  },
+  {
+    "title": "JWT Authentication Best Practices",
+    "body": "JSON Web Tokens encode claims that a server can verify without a database lookup.\n\nKeep access tokens short-lived, often minutes rather than hours. Pair them with refresh tokens stored securely and rotated on use. Always verify the signature and the algorithm; never accept the none algorithm.\n\nStore tokens in httpOnly cookies where possible to reduce XSS exposure. Include only necessary claims and avoid sensitive data inside the payload, since JWTs are base64 encoded rather than encrypted."
+  },
+  {
+    "title": "Rate Limiting Strategies for Public APIs",
+    "body": "Rate limiting protects services from abuse and accidental overload.\n\nCommon algorithms include fixed windows, sliding windows, token buckets, and leaky buckets. Token buckets allow bursts while enforcing an average rate. Sliding windows provide smoother limits than fixed windows.\n\nLimits can be applied per IP, per user, or per API key. Responses should include headers such as Retry-After so clients can back off gracefully. Distributed rate limiting usually relies on Redis counters with atomic operations."
+  },
+  {
+    "title": "Comparing REST and GraphQL APIs",
+    "body": "REST exposes resources through predictable URLs and HTTP verbs. GraphQL exposes a single endpoint with a typed schema and client-selected fields.\n\nREST is simple to cache and reason about, and it fits well with standard HTTP tooling. GraphQL reduces over-fetching and under-fetching for complex clients, but introduces query complexity, caching challenges, and potential denial-of-service risks.\n\nMany teams use REST for public APIs and GraphQL for product frontends where data requirements vary by screen. The right choice depends on client diversity and caching needs."
+  },
+  {
+    "title": "Dockerizing a Node.js Application",
+    "body": "A Dockerfile describes how to build an image containing your application and its runtime.\n\nUse a small base image such as node:20-alpine. Copy package manifests first and install dependencies before copying source code so Docker can cache layers. Run the application as a non-root user.\n\nUse multi-stage builds to keep production images small, excluding dev dependencies and build tooling. Configure a proper health check and handle SIGTERM so containers shut down gracefully."
+  },
+  {
+    "title": "Kubernetes Deployments and Services",
+    "body": "A Deployment manages a set of identical pods and handles rolling updates. A Service provides a stable network endpoint for those pods.\n\nDefine resource requests and limits so the scheduler can place pods effectively. Use liveness and readiness probes to let Kubernetes restart unhealthy containers and route traffic only to ready ones.\n\nStore configuration in ConfigMaps and secrets in Secrets. Avoid storing state inside pods; use managed databases or persistent volumes."
+  },
+  {
+    "title": "Building a CI/CD Pipeline with GitHub Actions",
+    "body": "GitHub Actions runs workflows defined in YAML files under .github/workflows.\n\nA typical pipeline installs dependencies, runs linting, executes tests, builds the application, and deploys. Cache dependency directories to speed up runs. Use matrix builds to test multiple Node.js versions.\n\nSecrets should be stored in repository or environment settings, never in workflow files. Protect production deployments with required reviewers and environment-specific approvals."
+  },
+  {
+    "title": "Unit Testing Node.js Services with Jest",
+    "body": "Unit tests verify small pieces of logic in isolation.\n\nJest provides matchers, mocking, and snapshot testing. Vitest offers a similar API with faster startup for modern toolchains. Mock external dependencies such as databases and HTTP clients so tests stay fast and deterministic.\n\nTest behavior rather than implementation details. Aim for meaningful coverage of edge cases rather than a coverage percentage target. Keep tests independent so they can run in any order."
+  },
+  {
+    "title": "Integration Testing APIs with Supertest",
+    "body": "Integration tests exercise the application through its HTTP interface.\n\nSupertest starts an Express app in memory and sends requests without binding a real port. Combine it with a test database that is reset between runs. Cover happy paths, validation errors, authentication failures, and edge cases.\n\nKeep integration tests fewer than unit tests but focused on the contract clients rely on. Use factories or fixtures to create consistent data."
+  },
+  {
+    "title": "Structured Logging with Pino",
+    "body": "Structured logs are emitted as JSON so machines can parse them reliably.\n\nPino is a fast JSON logger for Node.js. Attach a request id to every log line using middleware so related events can be correlated. Log at appropriate levels: debug for development, info for normal operations, warn and error for problems.\n\nAvoid logging secrets, tokens, or full request bodies containing personal data. Ship logs to a centralized system for search and alerting."
+  },
+  {
+    "title": "Distributed Tracing with OpenTelemetry",
+    "body": "Distributed tracing follows a request as it moves across services.\n\nEach trace consists of spans representing units of work, linked by a trace id. OpenTelemetry provides SDKs and conventions for instrumenting HTTP, database, and messaging clients.\n\nExport spans to a backend such as Jaeger or Tempo. Sampling reduces overhead in high-traffic systems. Traces combined with logs and metrics form the three pillars of observability."
+  },
+  {
+    "title": "Monitoring with Prometheus and Alerting",
+    "body": "Prometheus scrapes metrics endpoints and stores time series data.\n\nApplications expose counters, gauges, and histograms using client libraries. Counters track totals such as requests served, while histograms capture latency distributions.\n\nAlerting rules fire when conditions persist, for example when error rates exceed a threshold. Avoid alert fatigue by alerting on symptoms users feel rather than every internal metric fluctuation."
+  },
+  {
+    "title": "Graceful Shutdown in Node.js",
+    "body": "Graceful shutdown lets a process finish in-flight work before exiting.\n\nListen for SIGTERM, stop accepting new connections, wait for active requests to complete, close database pools, and then exit. Set a timeout so a stuck process eventually terminates.\n\nContainer orchestrators send SIGTERM before killing pods. If your app ignores it, requests are dropped abruptly. Combine graceful shutdown with readiness probes that mark the pod as unavailable during draining."
+  },
+  {
+    "title": "Managing Configuration with Environment Variables",
+    "body": "Configuration should be separate from code and vary between environments.\n\nUse environment variables for secrets, database URLs, and feature settings. Load them once at startup and validate them with a schema so misconfiguration fails fast rather than at runtime.\n\nProvide a .env.example file documenting required variables. Never commit real secrets to version control. In production, inject variables through the platform secret manager."
+  },
+  {
+    "title": "Input Validation with Zod",
+    "body": "Untrusted input should always be validated at the boundary of the application.\n\nZod lets you define schemas in TypeScript and infer static types from them. Parse request bodies, query parameters, and headers before passing data deeper into the system.\n\nReturn clear validation errors to clients. Validation protects against malformed data, injection attempts, and subtle bugs caused by unexpected types. Keep schemas close to the routes that use them."
+  },
+  {
+    "title": "Preventing SQL Injection",
+    "body": "SQL injection occurs when untrusted input is concatenated into query strings.\n\nUse parameterized queries or prepared statements so values are sent separately from SQL text. Most database drivers support placeholders. ORMs and query builders such as Drizzle generate parameterized queries by default.\n\nNever build SQL with string interpolation from user input. Apply least privilege to database users so a compromised query cannot drop tables or read unrelated schemas."
+  },
+  {
+    "title": "Protecting Against XSS and CSRF",
+    "body": "Cross-site scripting injects malicious scripts into pages viewed by other users.\n\nEscape output in templates, avoid innerHTML with untrusted data, and set a strict Content Security Policy. Cross-site request forgery tricks a logged-in browser into sending unwanted requests.\n\nMitigate CSRF with SameSite cookies, anti-CSRF tokens, and checking the Origin header. Both attacks are best prevented by treating all client input as hostile."
+  },
+  {
+    "title": "Password Hashing with Argon2",
+    "body": "Passwords must never be stored in plaintext or with fast general-purpose hashes.\n\nArgon2id is the recommended modern algorithm, combining memory hardness with resistance to side-channel attacks. bcrypt remains acceptable but is less tunable. Always use a unique salt per password.\n\nTune cost parameters so hashing takes a noticeable fraction of a second on production hardware. Rehash passwords when parameters change, typically at login time."
+  },
+  {
+    "title": "Session Management Strategies",
+    "body": "Server-side sessions store state in a session store and send only an opaque session id to the client.\n\nUse httpOnly, secure, and SameSite cookies. Rotate session ids after login to prevent session fixation. Set idle and absolute timeouts.\n\nStore sessions in Redis for horizontal scaling. Stateless JWT sessions avoid a store but complicate revocation. Choose based on whether immediate logout and device management matter."
+  },
+  {
+    "title": "Understanding OAuth 2.0 Flows",
+    "body": "OAuth 2.0 delegates authorization to an identity provider.\n\nThe authorization code flow with PKCE is the standard for web and mobile clients. The client redirects users to the provider, receives a code, and exchanges it for tokens.\n\nNever use the implicit flow for new applications. Validate redirect URIs strictly, store client secrets securely, and request only the scopes your application needs."
+  },
+  {
+    "title": "Real-Time Communication with WebSockets",
+    "body": "WebSockets provide a persistent, full-duplex connection between client and server.\n\nAfter an HTTP upgrade handshake, both sides can send messages at any time. This suits chat, collaborative editing, and live dashboards.\n\nHandle reconnection with exponential backoff, authenticate during the handshake, and implement heartbeats to detect dead connections. Scale across instances using a pub/sub layer such as Redis so messages reach clients connected to other nodes."
+  },
+  {
+    "title": "Server-Sent Events for Live Updates",
+    "body": "Server-Sent Events stream text data from server to client over a long-lived HTTP connection.\n\nThe browser EventSource API reconnects automatically and supports event ids for resuming. SSE is simpler than WebSockets when communication is one-way.\n\nUse SSE for notifications, progress updates, and feeds. Be aware of browser connection limits per domain and proxy buffering that can delay events. Send periodic comments to keep connections alive."
+  },
+  {
+    "title": "Message Queues with RabbitMQ",
+    "body": "RabbitMQ is a message broker built around exchanges, queues, and bindings.\n\nProducers publish messages to exchanges, which route them to queues based on rules. Consumers process messages and acknowledge them. Unacknowledged messages are redelivered when a consumer fails.\n\nUse dead-letter queues for messages that repeatedly fail. Design consumers to be idempotent, since delivery guarantees can produce duplicates."
+  },
+  {
+    "title": "Event Streaming with Apache Kafka",
+    "body": "Kafka stores an append-only log of events partitioned across brokers.\n\nProducers append records to topics, and consumer groups read them at their own pace. Retention is time or size based, allowing replay. Ordering is guaranteed within a partition.\n\nChoose partition keys carefully to balance load. Consumers must handle rebalances and commit offsets deliberately. Kafka excels at high-throughput event pipelines and event sourcing."
+  },
+  {
+    "title": "Designing Idempotent Payment APIs",
+    "body": "Network failures make retries inevitable, so write operations must be safe to repeat.\n\nClients send an idempotency key with each request. The server stores the key and the response; repeated requests with the same key return the stored response instead of charging again.\n\nStore keys with a reasonable expiry and scope them to the authenticated user. Idempotency is essential for payments, order creation, and any operation with side effects."
+  },
+  {
+    "title": "Pagination Strategies for APIs",
+    "body": "Returning entire collections does not scale. Pagination breaks results into pages.\n\nOffset pagination uses limit and offset, is easy to implement, and supports jumping to pages, but becomes slow on large tables and can skip or duplicate rows under concurrent writes. Cursor pagination uses an encoded position such as a timestamp and id, staying stable and fast.\n\nReturn a next cursor token and document limits. Prefer cursors for feeds and large datasets."
+  },
+  {
+    "title": "API Versioning Approaches",
+    "body": "APIs evolve, and breaking changes need a strategy.\n\nURI versioning places the version in the path, such as /v1/articles. Header versioning uses a custom header or Accept parameter. Neither is universally better.\n\nAdditive changes rarely require a new version. Reserve versions for breaking changes and deprecate old ones with clear timelines and sunset headers. Document every version in your OpenAPI specification."
+  },
+  {
+    "title": "Centralized Error Handling in Express",
+    "body": "Scattered try-catch blocks make error responses inconsistent.\n\nDefine a custom error class carrying a status code and a machine-readable code. Register a final error-handling middleware that formats responses, logs unexpected errors, and hides stack traces in production.\n\nWrap async route handlers so rejected promises reach the middleware. Return predictable JSON shapes like error and code so clients can react programmatically."
+  },
+  {
+    "title": "Database Migrations with Drizzle",
+    "body": "Migrations apply schema changes to a database in a versioned, repeatable way.\n\nDrizzle Kit generates SQL migration files from schema definitions. Commit migrations to version control and run them as part of deployment before the new application code starts.\n\nMake migrations backward compatible when possible: add columns as nullable, backfill, then enforce constraints in a later migration. Test migrations against a copy of production data."
+  },
+  {
+    "title": "Normalization vs Denormalization",
+    "body": "Normalization organizes data to reduce redundancy; denormalization intentionally duplicates data to speed reads.\n\nThird normal form removes repeating groups and transitive dependencies, keeping writes consistent. Denormalization stores precomputed aggregates or copied columns, trading write complexity for read performance.\n\nStart normalized and denormalize only with measured evidence. Keep duplicated data synchronized through transactions or background jobs."
+  },
+  {
+    "title": "Full-Text Search in PostgreSQL",
+    "body": "PostgreSQL includes native full-text search through tsvector and tsquery types.\n\nA tsvector stores normalized lexemes, and a GIN index makes searches fast. Use to_tsvector on document columns and to_tsquery for search terms. Ranking functions such as ts_rank order results by relevance.\n\nFor fuzzy matching, combine with trigram indexes from pg_trgm. When requirements grow beyond a single database, consider dedicated engines like Elasticsearch."
+  },
+  {
+    "title": "Working with JSONB in PostgreSQL",
+    "body": "JSONB stores JSON as a decomposed binary format that supports indexing and operators.\n\nUse it for semi-structured attributes that vary between rows, such as settings or metadata. GIN indexes accelerate containment queries. JSONB is not a replacement for relational modeling.\n\nFrequently queried fields should become real columns. Validate document shape in the application before writing, and keep documents small enough for efficient updates."
+  },
+  {
+    "title": "Transaction Isolation Levels",
+    "body": "Isolation levels trade consistency against concurrency.\n\nRead committed is the PostgreSQL default and sees only committed data, but the same query can return different results within a transaction. Repeatable read guarantees stable reads but can fail with serialization errors. Serializable behaves as if transactions ran one at a time.\n\nChoose the weakest level that satisfies your invariants and retry transactions that fail due to conflicts."
+  },
+  {
+    "title": "Optimistic vs Pessimistic Locking",
+    "body": "Locking prevents lost updates when concurrent transactions modify the same row.\n\nOptimistic locking adds a version column; updates include the expected version and fail if another transaction changed it first. It avoids holding locks but requires retry logic. Pessimistic locking selects rows FOR UPDATE, blocking others until commit.\n\nOptimistic locking works well with low contention and web clients. Pessimistic locking suits high-contention operations like inventory decrements."
+  },
+  {
+    "title": "Database Sharding Fundamentals",
+    "body": "Sharding splits data across multiple databases to scale beyond one machine.\n\nA shard key determines where each row lives. A good key distributes data evenly and matches common query patterns so most queries touch a single shard. Bad keys create hot shards.\n\nCross-shard joins and transactions become expensive, so schema design must anticipate access paths. Start with a single database; shard only when vertical scaling and read replicas are exhausted."
+  },
+  {
+    "title": "Read Replicas and Replication Lag",
+    "body": "Read replicas offload read queries from the primary database.\n\nReplication is usually asynchronous, so replicas may lag behind the primary by milliseconds to seconds. Reading immediately after a write from a replica can return stale data.\n\nRoute read-after-write traffic to the primary, or track replication positions. Use replicas for analytics and reports. Monitor lag and alert before it grows large enough to break user experience."
+  },
+  {
+    "title": "Redis Pub/Sub for Event Broadcasting",
+    "body": "Redis Pub/Sub delivers messages to all subscribers of a channel.\n\nPublishing is fire-and-forget: messages are not persisted, and offline subscribers miss them. This makes it suitable for live notifications and cache invalidation signals.\n\nFor durable delivery, use Redis Streams with consumer groups instead. Pub/Sub scales across processes and is a simple way to broadcast events between Node.js instances behind a load balancer."
+  },
+  {
+    "title": "Redis Streams and Consumer Groups",
+    "body": "Redis Streams are an append-only log with entries identified by timestamps.\n\nConsumer groups let multiple consumers cooperatively process entries. Each entry is delivered to one consumer in the group, and acknowledgements track progress. The pending entries list reveals unprocessed or failed messages.\n\nStreams support trimming to cap memory. They are a lightweight alternative to Kafka when you need durable messaging within Redis."
+  },
+  {
+    "title": "Distributed Rate Limiting with Redis",
+    "body": "Per-instance rate limiting breaks when requests spread across many servers.\n\nA shared Redis counter with an atomic increment and expiry enforces a global limit. Lua scripts make check-and-increment operations atomic. Sliding window logs stored in sorted sets offer more precise limits at higher memory cost.\n\nHandle Redis unavailability deliberately: fail open for low-risk endpoints and fail closed for sensitive ones. Include rate limit headers in responses."
+  },
+  {
+    "title": "Distributed Locks with Redis",
+    "body": "Distributed locks coordinate work across processes.\n\nThe SET command with NX and PX creates a lock only if absent and expires automatically. Store a unique token as the value and release the lock with a Lua script that deletes it only when the token matches, preventing accidental releases.\n\nLocks can expire while work is still running, so design operations to be idempotent. For correctness-critical systems, prefer database constraints or consensus systems."
+  },
+  {
+    "title": "Preventing Cache Stampedes",
+    "body": "A cache stampede occurs when many requests miss simultaneously and hammer the database.\n\nMitigate with a per-key mutex so only one request recomputes the value while others wait or serve stale data. Probabilistic early expiration refreshes entries before they expire. Request coalescing deduplicates in-flight loads.\n\nServe stale content during outages when acceptable. Stampede protection matters most for expensive queries and high-traffic keys."
+  },
+  {
+    "title": "Content Delivery Networks Explained",
+    "body": "A CDN caches static and dynamic content at edge locations near users.\n\nEdge caches reduce latency and origin load. Configure cache-control headers and purge paths deliberately. Hashed filenames let immutable assets cache forever.\n\nUse a CDN for images, scripts, and fonts, and consider edge caching for public API responses. Watch for cache poisoning risks and always set appropriate Vary headers."
+  },
+  {
+    "title": "HTTP Caching Headers",
+    "body": "Cache-Control directives tell browsers and proxies how to cache responses.\n\nmax-age sets freshness lifetime; s-maxage applies to shared caches. no-store prevents caching sensitive responses, while no-cache allows storage but requires revalidation. stale-while-revalidate serves stale content while refreshing in the background.\n\nCombine ETag or Last-Modified with conditional requests to save bandwidth. Version static asset URLs to enable long lifetimes safely."
+  },
+  {
+    "title": "ETags and Conditional Requests",
+    "body": "An ETag is a validator that identifies a specific version of a resource.\n\nClients send If-None-Match with the previously received ETag. If the resource is unchanged, the server replies 304 Not Modified with no body, saving bandwidth. Last-Modified and If-Modified-Since serve a similar purpose with coarser granularity.\n\nGenerate strong ETags from content hashes or version counters. Ensure ETags change whenever the representation changes."
+  },
+  {
+    "title": "Compression with gzip and Brotli",
+    "body": "Compression reduces response size and improves load times.\n\nBrotli typically achieves better ratios than gzip for text assets and is supported by modern browsers. gzip remains useful as a fallback. Compress HTML, CSS, JavaScript, and JSON, but not already compressed formats like images.\n\nNegotiate encoding through the Accept-Encoding header. Beware of compressing secrets or responses vulnerable to compression side channels, and disable compression for very small payloads."
+  },
+  {
+    "title": "Load Balancing Algorithms",
+    "body": "A load balancer distributes traffic across multiple backend instances.\n\nRound robin cycles through servers; least connections sends traffic to the least busy. IP hash and consistent hashing keep a client pinned to a server, which helps with local caches but risks imbalance. Weighted algorithms account for uneven capacity.\n\nHealth checks remove failing backends from rotation. Sticky sessions should be a last resort; prefer stateless services with shared session storage."
+  },
+  {
+    "title": "Using Nginx as a Reverse Proxy",
+    "body": "A reverse proxy sits in front of application servers, handling TLS, compression, and routing.\n\nNginx terminates HTTPS, serves static files efficiently, and forwards API traffic. Configure client timeouts, request size limits, and proxy buffering deliberately. Rate limiting and basic caching are available at this layer.\n\nKeep application-specific logic out of the proxy. Log upstream response times so you can distinguish proxy latency from application latency."
+  },
+  {
+    "title": "Horizontal vs Vertical Scaling",
+    "body": "Vertical scaling adds resources to a single machine; horizontal scaling adds more machines.\n\nVertical scaling is simple but bounded by hardware limits and creates a single point of failure. Horizontal scaling improves resilience but requires stateless services, shared sessions, and coordinated caches.\n\nMost systems start vertically and move horizontally as load grows. Databases scale horizontally through replicas and sharding, which adds operational complexity."
+  },
+  {
+    "title": "The Circuit Breaker Pattern",
+    "body": "A circuit breaker prevents cascading failures when a dependency becomes unhealthy.\n\nAfter a threshold of failures, the breaker opens and calls fail fast without hitting the dependency. After a cool-down, it moves to half-open and lets a trial request through. Success closes the breaker; failure reopens it.\n\nCircuit breakers complement timeouts and retries. Log state transitions and expose breaker state in metrics so operators can see dependency health."
+  },
+  {
+    "title": "Retries with Exponential Backoff",
+    "body": "Transient failures often resolve on retry, but naive retries amplify outages.\n\nExponential backoff increases delay between attempts. Add jitter to prevent synchronized retry storms. Cap the number of attempts and total elapsed time.\n\nRetry only idempotent operations or operations protected by idempotency keys. Do not retry validation errors or client mistakes. Distinguish network timeouts from definitive failures when deciding."
+  },
+  {
+    "title": "The Bulkhead Pattern",
+    "body": "A bulkhead isolates resources so failure in one area cannot exhaust everything.\n\nUse separate connection pools, thread pools, or worker queues for different dependencies. If one dependency hangs, only its pool is consumed while other features remain available.\n\nSet pool limits smaller than the dependency can handle and queue or reject excess work. Bulkheads increase resilience at the cost of some resource duplication."
+  },
+  {
+    "title": "Health Checks and Readiness Probes",
+    "body": "Liveness probes detect processes that should be restarted; readiness probes decide whether traffic should be routed.\n\nA liveness endpoint should be cheap and check only that the process is running. A readiness endpoint verifies dependencies such as the database and cache, returning failure when the app cannot serve correctly.\n\nMisconfigured liveness checks that include dependencies cause restart loops during outages. Keep the two endpoints distinct and monitor their results."
+  },
+  {
+    "title": "The Twelve-Factor App Methodology",
+    "body": "Twelve-factor describes principles for building portable, operable services.\n\nKey factors include storing configuration in the environment, treating logs as event streams, and keeping stateless processes that can be replaced at any time. Dependencies should be declared explicitly and builds should be reproducible.\n\nThese principles map directly to containers and cloud platforms. Following them makes applications easier to deploy, scale, and operate consistently across environments."
+  },
+  {
+    "title": "Monorepo Tooling with Turborepo",
+    "body": "A monorepo keeps multiple packages in one repository, simplifying code sharing.\n\nTurborepo caches task outputs and runs tasks in dependency order, skipping work that has not changed. Remote caching shares results across machines and CI.\n\nDefine clear package boundaries and use workspace protocols for internal dependencies. Avoid circular dependencies. Enforce consistent tooling at the root and run affected tests only."
+  },
+  {
+    "title": "Package Management with pnpm",
+    "body": "pnpm installs packages into a global content-addressable store and links them into projects.\n\nThis saves disk space and speeds installation compared with duplicating node_modules. Strict linking prevents packages from importing dependencies they did not declare, catching hidden issues.\n\nUse a lockfile committed to version control and enable frozen installs in CI. Workspace support makes pnpm a strong choice for monorepos alongside tools like Turborepo."
+  },
+  {
+    "title": "Semantic Versioning Explained",
+    "body": "Semantic versioning communicates change impact through version numbers.\n\nThe format is major.minor.patch. Increment major for breaking changes, minor for backward-compatible features, and patch for backward-compatible fixes. Pre-release identifiers such as beta rank below the release.\n\nTools and teams rely on these contracts for safe upgrades. For libraries with many dependents, honor the contract precisely and document migrations clearly."
+  },
+  {
+    "title": "Linting and Formatting with ESLint and Prettier",
+    "body": "Linting catches likely bugs and enforces conventions; formatting handles whitespace and style.\n\nESLint analyzes code with rules and plugins, including TypeScript-aware rules. Prettier formats consistently and avoids style debates. Configure ESLint to defer formatting rules to Prettier.\n\nRun both in CI and in editor integrations. Use shared configs across repositories to keep codebases consistent and reduce friction in reviews."
+  },
+  {
+    "title": "Git Branching Strategies",
+    "body": "A branching strategy defines how code moves from development to production.\n\nTrunk-based development merges small changes frequently into main, using feature flags for incomplete work. GitHub Flow uses short-lived feature branches and pull requests. Git Flow suits scheduled releases but introduces long-lived branches.\n\nWhichever model you choose, keep branches short-lived, protect main, and require passing checks before merging."
+  },
+  {
+    "title": "Effective Code Reviews",
+    "body": "Code review catches defects and spreads knowledge across a team.\n\nKeep pull requests small and focused so reviewers can reason about them. Describe the motivation and the approach in the description. Review for correctness, security, readability, and tests.\n\nDistinguish blocking issues from optional suggestions. Respond to feedback promptly and avoid bikeshedding. Automated checks should handle style so humans can focus on design."
+  },
+  {
+    "title": "Feature Flags and Progressive Rollouts",
+    "body": "Feature flags let you enable or disable functionality without deploying code.\n\nStart with a flag that exposes a feature to internal users, then roll out to a percentage of traffic while monitoring error rates and latency. Kill switches disable problematic features instantly.\n\nDelete flags after rollout to avoid permanent complexity. Track flag ownership and expiry dates. Flags are not a substitute for proper testing."
+  },
+  {
+    "title": "Blue-Green Deployments",
+    "body": "Blue-green deployment runs two identical environments and switches traffic between them.\n\nDeploy the new version to the idle environment, run smoke tests, then point the load balancer at it. Rollback is a switch back to the previous environment. This minimizes downtime and exposure.\n\nDatabases complicate the approach because both versions may share state. Ensure migrations are backward compatible during the transition window."
+  },
+  {
+    "title": "Canary Releases",
+    "body": "A canary release sends a small portion of traffic to the new version.\n\nMonitor error rates, latency, and business metrics for the canary. Automatically promote if metrics stay healthy, or roll back if they degrade. This limits blast radius compared with all-at-once deployment.\n\nCanaries require reliable metrics and the ability to route traffic by weight or header. Run them long enough to capture peak traffic patterns and rare failure modes."
+  },
+  {
+    "title": "Infrastructure as Code with Terraform",
+    "body": "Terraform declares cloud infrastructure in configuration files and applies changes to match.\n\nState tracks the mapping between configuration and real resources. Remote state with locking prevents concurrent modifications. Plan output shows the diff before applying.\n\nUse modules to reuse patterns and separate environments with workspaces or directories. Review plans carefully, since destructive changes to databases are easy to miss."
+  },
+  {
+    "title": "Storing Files with AWS S3",
+    "body": "S3 stores objects in buckets with high durability and availability.\n\nObjects are addressed by key and organized by prefix rather than folders. Use server-side encryption and bucket policies to restrict access. Block public access unless serving a public bucket through a CDN.\n\nPrefer presigned URLs for temporary access instead of proxying file bytes through your API servers. Lifecycle rules can archive or delete old objects automatically."
+  },
+  {
+    "title": "Uploading Files with Presigned URLs",
+    "body": "Presigned URLs let clients upload directly to object storage without routing bytes through your API.\n\nThe server generates a signed URL for a specific key and expiry after validating authentication and authorization. The client PUTs the file to the URL. This removes bandwidth and memory pressure from application servers.\n\nValidate content type and size when issuing URLs. Confirm the object exists before treating the upload as complete."
+  },
+  {
+    "title": "Sending Transactional Email",
+    "body": "Transactional emails include password resets, receipts, and notifications.\n\nSend through a reputable provider for deliverability and queue the send as a background job so API latency is unaffected. Store templates in version control and render variables server-side.\n\nConfigure SPF, DKIM, and DMARC to authenticate your domain. Handle bounces and complaints through webhooks. Never send sensitive data in email bodies."
+  },
+  {
+    "title": "Cron Jobs in Node.js",
+    "body": "Cron jobs schedule recurring work such as reports and cleanup tasks.\n\nIn-process schedulers like node-cron are fine for single-instance deployments. With multiple instances, use a distributed lock or a dedicated scheduler service to avoid duplicate execution.\n\nMake jobs idempotent and observable. Log start and end times, duration, and failures. Alert on missed runs, and provide a manual trigger for recovery."
+  },
+  {
+    "title": "Handling Time Zones and Dates",
+    "body": "Dates are a common source of bugs in distributed systems.\n\nStore timestamps in UTC using timestamp with time zone in PostgreSQL. Convert to the user locale at display time. Never store local times without their zone.\n\nFor calendar logic such as billing periods, use a library that understands zones and DST transitions. Be careful with date-only values like birthdays, which should not shift when converted."
+  },
+  {
+    "title": "Choosing Between UUIDs and Serial IDs",
+    "body": "Primary key choice affects storage, indexing, and security.\n\nAuto-increment integers are compact and fast but expose record counts and are hard to merge across systems. Random UUIDs avoid enumeration but fragment B-tree indexes due to random insertion. UUIDv7 and ULIDs are time-ordered and mitigate that fragmentation.\n\nConsider exposing a separate public id if internal ids must stay predictable."
+  },
+  {
+    "title": "Soft Deletes in Database Design",
+    "body": "A soft delete marks records as removed instead of physically deleting them.\n\nAdd a deleted_at timestamp and filter it in queries. This preserves history and enables recovery. Unique constraints must account for deleted rows, often through partial indexes.\n\nSoft deletes complicate queries and storage growth. Use them when audit or recovery requirements exist, and provide a process to purge data when required by privacy regulations."
+  },
+  {
+    "title": "Audit Logging for Sensitive Operations",
+    "body": "An audit log records who did what and when for sensitive actions.\n\nAppend entries for authentication events, permission changes, and data modifications. Include actor id, action, target, timestamp, and request metadata. Make the log append-only and store it separately from operational logs.\n\nAudit data supports investigations and compliance requirements. Define retention periods and access controls, and never allow application code to silently modify historical entries."
+  },
+  {
+    "title": "Multi-Tenancy Patterns",
+    "body": "Multi-tenant systems serve many customers from shared infrastructure.\n\nSeparate databases give strong isolation at higher cost. Schema-per-tenant balances isolation and operations. Shared tables with a tenant_id column are efficient but require every query to filter correctly.\n\nEnforce tenant scoping in the data access layer and consider row-level security. Test for cross-tenant leakage explicitly, since a single missing filter is a serious vulnerability."
+  },
+  {
+    "title": "Designing GraphQL Schemas",
+    "body": "GraphQL schemas define types, queries, mutations, and subscriptions.\n\nDesign around client use cases rather than mirroring database tables. Use non-null fields deliberately and paginate lists with cursor connections. Keep mutations small and return the affected entity.\n\nEvolve schemas additively and deprecate fields before removing them. Protect against overly deep or expensive queries with depth limits and query cost analysis."
+  },
+  {
+    "title": "Solving the GraphQL N+1 Problem",
+    "body": "Naive GraphQL resolvers fetch related data one row at a time, producing N+1 queries.\n\nDataLoader batches and caches loads within a single request, collapsing many individual fetches into one query per entity type. Scope loaders per request to avoid cross-user data leaks.\n\nMonitor query counts per request and set budgets. Batching plus sensible database indexes keeps GraphQL APIs fast as nesting depth grows."
+  },
+  {
+    "title": "Webhooks and Signature Verification",
+    "body": "Webhooks push events to consumer endpoints when something happens.\n\nProviders sign payloads with a shared secret so consumers can verify authenticity and prevent forgery. Compute an HMAC over the raw body and compare in constant time. Check timestamps to reject replays.\n\nProcess webhooks asynchronously, respond quickly with 2xx, and make handling idempotent since deliveries may repeat or arrive out of order."
+  },
+  {
+    "title": "Documenting APIs with OpenAPI",
+    "body": "OpenAPI is a machine-readable specification for HTTP APIs.\n\nDefine paths, operations, request and response schemas, and authentication. Generate interactive docs, client SDKs, and contract tests from the spec. Keep it versioned alongside code.\n\nTreat the spec as a product: examples should be accurate and errors documented. Diff specs in CI to catch accidental breaking changes before they ship."
+  },
+  {
+    "title": "gRPC and Protocol Buffers",
+    "body": "gRPC uses Protocol Buffers to define services and messages over HTTP/2.\n\nBinary serialization is compact and fast, and HTTP/2 supports multiplexed streams. Streaming RPCs handle long-lived data flows. Code generation produces typed clients in many languages.\n\nField numbers are the compatibility contract: never reuse them. gRPC is common for internal service-to-service communication, while JSON APIs remain friendlier for browsers."
+  },
+  {
+    "title": "HTTP/2 and HTTP/3 Improvements",
+    "body": "HTTP/2 multiplexes requests over a single TCP connection and compresses headers.\n\nThis eliminates head-of-line blocking at the HTTP layer, though TCP-level blocking remains on lossy networks. HTTP/3 moves to QUIC over UDP, removing TCP head-of-line blocking and reducing handshake latency.\n\nMost clients negotiate automatically. Ensure your CDN and load balancers support modern protocols and keep TLS configurations current."
+  },
+  {
+    "title": "TLS Certificates and HTTPS",
+    "body": "HTTPS encrypts traffic and authenticates servers with TLS certificates.\n\nCertificates bind a domain to a public key and are signed by a trusted authority. Let's Encrypt and ACME automation make issuance and renewal free and routine. Use strong ciphers and disable outdated protocol versions.\n\nEnable HSTS to force HTTPS. Include intermediate certificates in the chain, and monitor expiry dates so production never serves an expired certificate."
+  },
+  {
+    "title": "Understanding CORS",
+    "body": "Cross-Origin Resource Sharing controls which origins may read responses from a browser.\n\nThe server sends Access-Control-Allow-Origin and related headers. Simple requests proceed directly; others trigger a preflight OPTIONS request. Credentials require an explicit origin, not a wildcard.\n\nCORS is a browser protection, not server authentication. Handle preflight caching with Access-Control-Max-Age, and never confuse CORS with authorization."
+  },
+  {
+    "title": "Cookie Security Attributes",
+    "body": "Cookies carry session identifiers and preferences between client and server.\n\nHttpOnly prevents JavaScript access, mitigating XSS theft. Secure restricts cookies to HTTPS. SameSite=Lax or Strict limits cross-site sending, reducing CSRF. Set Path and Domain narrowly.\n\nUse the __Host- prefix for strict host-only cookies. Keep session cookies short-lived and avoid storing sensitive data directly in cookie values."
+  },
+  {
+    "title": "Content Security Policy",
+    "body": "A Content Security Policy restricts which resources a page can load.\n\nDefine default-src, script-src, and related directives to allow only trusted origins. Nonces or hashes permit specific inline scripts. This mitigates XSS by blocking injected code.\n\nRoll out with report-only mode to discover breakage before enforcing. Avoid unsafe-inline and wildcard sources, which undermine the policy."
+  },
+  {
+    "title": "Detecting Memory Leaks in Node.js",
+    "body": "Memory leaks gradually exhaust heap and eventually crash processes.\n\nCommon causes include unbounded caches, listeners never removed, and closures retaining references. Capture heap snapshots before and after suspected operations and compare retained objects. The heap profiler and clinic tools help localize leaks.\n\nSet memory limits in production, monitor RSS over time, and alert on sustained growth. Restarting containers masks leaks; find the root cause."
+  },
+  {
+    "title": "Profiling Node.js Applications",
+    "body": "Profiling identifies where CPU time is spent.\n\nUse the built-in --prof flag or the inspector to capture CPU profiles. Flame graphs reveal hot functions and call paths. Async hooks and diagnostics channels expose I/O stalls.\n\nProfile production-like workloads, since development data misleads. Focus optimization on measured hotspots rather than intuition. Re-profile after changes to confirm improvement."
+  },
+  {
+    "title": "Worker Threads in Node.js",
+    "body": "Worker threads run JavaScript in parallel on separate threads.\n\nThey suit CPU-bound work such as image processing, compression, and cryptography. Communicate through message passing or shared memory with atomics. Each worker has its own event loop and heap.\n\nWorkers have startup cost, so pool them for repeated tasks. Keep data transfer minimal, because serialization can erase the gains from parallelism."
+  },
+  {
+    "title": "Streams and Backpressure",
+    "body": "Streams process data incrementally instead of loading it all into memory.\n\nReadable streams push chunks; writable streams consume them. Backpressure occurs when the consumer cannot keep up, signaled by write returning false. Respect it by pausing the source until drain fires.\n\nUse pipeline to connect streams and propagate errors correctly. Streams are essential for large file processing, proxies, and CSV imports where memory is constrained."
+  },
+  {
+    "title": "Working with Buffers and Binary Data",
+    "body": "Buffers represent raw bytes and are essential for binary protocols and file handling.\n\nNode.js allocates buffers outside the V8 heap. Use Buffer.from for copying and avoid deprecated unsafe allocations. Convert between encodings with explicit encoding arguments.\n\nBeware of slice sharing memory with the original buffer. When parsing binary data, validate lengths before reading fields to prevent out-of-bounds or denial-of-service issues."
+  },
+  {
+    "title": "Event Emitters in Node.js",
+    "body": "EventEmitter implements the observer pattern in Node.js core.\n\nObjects emit named events and listeners react. Most Node.js I/O, including streams and servers, is built on emitters. Use once for one-time handlers and remove listeners to avoid leaks.\n\nEmit an error event or attach an error listener; unhandled error events throw. For typed events, extend the emitter with generics or use typed alternatives in TypeScript."
+  },
+  {
+    "title": "CommonJS vs ES Modules",
+    "body": "Node.js supports both CommonJS and ES Modules.\n\nCommonJS uses require and module.exports with synchronous loading. ES Modules use import and export with static analysis, top-level await, and better tree-shaking. Package.json type and file extensions determine how files load.\n\nModern projects should prefer ES Modules, but many tools and packages still expect CommonJS. Watch for dual-package hazards and interop nuances when mixing."
+  },
+  {
+    "title": "Dependency Injection in TypeScript",
+    "body": "Dependency injection makes collaborators explicit instead of instantiated internally.\n\nConstructor injection lets tests substitute fakes for databases or HTTP clients. A composition root wires concrete implementations at startup. Interfaces define contracts that keep modules decoupled.\n\nAvoid service locators and global singletons that hide dependencies. Lightweight manual wiring often suffices; use a container only when graphs grow complex."
+  },
+  {
+    "title": "Clean Architecture Layers",
+    "body": "Clean architecture separates business rules from delivery mechanisms and infrastructure.\n\nEntities and use cases live at the core with no framework imports. Controllers, presenters, and database adapters depend inward on the core. Dependencies point toward the domain, never outward.\n\nThis structure eases testing and technology replacement, but adds indirection. Apply it where complexity justifies the boundaries, not uniformly to small scripts."
+  },
+  {
+    "title": "Domain-Driven Design Essentials",
+    "body": "Domain-driven design models software around the business domain.\n\nUbiquitous language aligns developers and domain experts. Bounded contexts divide a large system into models with explicit boundaries and contracts. Aggregates enforce invariants within transactional boundaries.\n\nStrategic design matters more than tactical patterns. Identify contexts first, then apply entities, value objects, and repositories where they clarify the model."
+  },
+  {
+    "title": "Zero-Downtime Database Migrations",
+    "body": "Schema changes must not break running application instances during deployment.\n\nUse expand-and-contract: add new columns as nullable, deploy code that writes to both old and new shapes, backfill data, switch reads, then remove the old column in a later release. Create indexes concurrently to avoid locking writes.\n\nTest migrations against production-sized data. Run long backfills in batches, and keep migrations reversible or have a rollback plan."
+  }
+]

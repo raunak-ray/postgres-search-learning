@@ -10,7 +10,13 @@
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "format": "biome format --write",
-    "format:check": "biome format"
+    "format:check": "biome format",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down -v",
+    "db:generate": "drizzle-kit generate --config=./src/db/drizzle.config.ts",
+    "db:migrate": "drizzle-kit migrate --config=./src/db/drizzle.config.ts",
+    "db:studio": "drizzle-kit studio --config=./src/db/drizzle.config.ts",
+    "db:seed": "tsx ./src/db/seed/seedArticles.ts"
   },
   "dependencies": {
     "dotenv": "^18.0.10",

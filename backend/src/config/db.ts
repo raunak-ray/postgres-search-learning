@@ -11,3 +11,5 @@ pool.on("error", (error) =>
 );
 
 export const db = drizzle(pool);
+
+export type Db = typeof db;
