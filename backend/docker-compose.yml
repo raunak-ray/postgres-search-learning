@@ -1,9 +1,17 @@
 
 services:
   postgres:
-    image: postgres:18
+    image: paradedb/paradedb:0.27.1-pg18
     container_name: postgres-search-db
     restart: unless-stopped
+    # The existing data volume was created by the official postgres image, so the
+    # ParadeDB image's init script will not run again. Preload pg_search explicitly.
+    command:
+      [
+        "postgres",
+        "-c",
+        "shared_preload_libraries=pg_search,pg_cron,pg_stat_statements",
+      ]
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres

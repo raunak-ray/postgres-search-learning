@@ -27,7 +27,7 @@ type ArticlesResponse = {
   data: Article[];
 };
 
-type SearchType = "normal" | "ts_vector" | "fuzzy";
+type SearchType = "normal" | "ts_vector" | "fuzzy" | "pg_search";
 
 export default function Home() {
   const [articles, setArticles] = useState<Article[]>([]);
@@ -129,6 +129,7 @@ export default function Home() {
 
             <SelectItem value="ts_vector">Full-Text Search</SelectItem>
             <SelectItem value="fuzzy">Fuzzy Search</SelectItem>
+            <SelectItem value="pg_search">ParadeDB Search</SelectItem>
           </SelectContent>
         </Select>
       </Card>
@@ -149,8 +150,7 @@ export default function Home() {
           ) : (
             <>
               <p className="text-sm text-muted-foreground">
-                Found {articles.length} articles using{" "}
-                {searchType === "normal" ? "Normal Search" : "Full-Text Search"}
+                Found {articles.length} articles using {searchType}
               </p>
 
               {articles.map((article) => (

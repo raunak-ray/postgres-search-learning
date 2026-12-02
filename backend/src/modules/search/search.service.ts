@@ -19,6 +19,10 @@ export class SearchService {
         console.log("Using fuzzy search");
         data = await this.searchRepository.fuzzySearch(text);
         break;
+      case "pg_search":
+        console.log("Using pg_search search");
+        data = await this.searchRepository.pgSearch(text);
+        break;
       default:
         console.log("Using normal ilike search");
         data = await this.searchRepository.normalSearch(text);

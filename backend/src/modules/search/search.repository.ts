@@ -63,9 +63,29 @@ export class SearchRepositroy {
         OR ${text} <% body
       ORDER BY score DESC
     `);
+
+    return result.rows;
+  }
+
+  
+  async pgSearch(text: string) {
+    const result = await this.db.execute(sql`
+      SELECT
+        id,
+        title,
+        body,
+        created_at,
+        pdb.score(id) AS score
+      FROM articles
+      WHERE
+        title ||| (${text})::pdb.fuzzy(2)
+        OR body ||| (${text})::pdb.fuzzy(2)
+      ORDER BY pdb.score(id) DESC
+    `);
   
     return result.rows;
   }
+
 }
 
 // const obj = new SearchRepositroy(articles)
