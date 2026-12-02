@@ -1,4 +1,5 @@
-import { SearchRepositroy } from "./search.repository"
+import type { OptionParam } from "./search.controller";
+import { SearchRepositroy } from "./search.repository";
 
 export class SearchService {
   private readonly searchRepository: SearchRepositroy;
@@ -7,8 +8,17 @@ export class SearchService {
     this.searchRepository = new SearchRepositroy();
   }
 
-  async search(text: string) {
-    const data = await this.searchRepository.normalSearch(text);
+  async search(text: string, option: OptionParam) {
+    let data;
+    switch (option) {
+      case "ts_vector":
+        console.log("Using ts_vector search");
+        data = await this.searchRepository.fullTextSearch(text);
+        break;
+      default:
+        console.log("Using normal ilike search");
+        data = await this.searchRepository.normalSearch(text);
+    }
 
     return data;
   }

@@ -1,4 +1,4 @@
-import { ilike, or } from "drizzle-orm";
+import { ilike, or, sql } from "drizzle-orm";
 import { db, type Db } from "../../config/db";
 import { articles } from "../../db/schema";
 
@@ -11,7 +11,11 @@ export class SearchRepositroy {
 
   async normalSearch(text: string) {
     const result = await this.db
-      .select()
+      .select({
+        id: articles.id,
+        title: articles.title,
+        body: articles.body,
+      })
       .from(articles)
       .where(
         or(
@@ -21,6 +25,25 @@ export class SearchRepositroy {
       );
 
     return result;
+  }
+
+  async fullTextSearch(text: string) {
+    const data = await this.db.execute(sql`
+        SELECT
+          id,
+          title,
+          body,
+          created_at,
+          ts_rank(
+            search_vector,
+            websearch_to_tsquery('english', ${text})
+          ) AS rank
+        FROM articles
+        WHERE search_vector @@ websearch_to_tsquery('english', ${text})
+        ORDER BY rank DESC
+      `);
+
+    return data.rows;
   }
 }
 
