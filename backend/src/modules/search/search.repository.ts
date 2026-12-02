@@ -45,6 +45,27 @@ export class SearchRepositroy {
 
     return data.rows;
   }
+
+  async fuzzySearch(text: string) {
+    const result = await this.db.execute(sql`
+      SELECT
+        id,
+        title,
+        body,
+        created_at,
+        GREATEST(
+          similarity(title, ${text}),
+          word_similarity(${text}, body)
+        ) AS score
+      FROM articles
+      WHERE
+        title % ${text}
+        OR ${text} <% body
+      ORDER BY score DESC
+    `);
+  
+    return result.rows;
+  }
 }
 
 // const obj = new SearchRepositroy(articles)

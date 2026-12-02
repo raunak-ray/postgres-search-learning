@@ -15,6 +15,10 @@ export class SearchService {
         console.log("Using ts_vector search");
         data = await this.searchRepository.fullTextSearch(text);
         break;
+      case "fuzzy":
+        console.log("Using fuzzy search");
+        data = await this.searchRepository.fuzzySearch(text);
+        break;
       default:
         console.log("Using normal ilike search");
         data = await this.searchRepository.normalSearch(text);

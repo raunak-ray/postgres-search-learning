@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 import { SearchService } from "./search.service";
 import { successResponse } from "../../utils/responseHelpers";
 
-export type OptionParam = "normal" | "ts_vector";
+export type OptionParam = "normal" | "ts_vector" | "fuzzy";
 
 export class SearchController {
   private readonly searchService: SearchService;

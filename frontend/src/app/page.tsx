@@ -27,7 +27,7 @@ type ArticlesResponse = {
   data: Article[];
 };
 
-type SearchType = "normal" | "ts_vector";
+type SearchType = "normal" | "ts_vector" | "fuzzy";
 
 export default function Home() {
   const [articles, setArticles] = useState<Article[]>([]);
@@ -128,6 +128,7 @@ export default function Home() {
             <SelectItem value="normal">Normal Search</SelectItem>
 
             <SelectItem value="ts_vector">Full-Text Search</SelectItem>
+            <SelectItem value="fuzzy">Fuzzy Search</SelectItem>
           </SelectContent>
         </Select>
       </Card>
